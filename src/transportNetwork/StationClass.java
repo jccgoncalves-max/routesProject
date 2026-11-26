@@ -74,7 +74,6 @@ public class StationClass implements Station , Serializable {
                Stops destinationStop = journey.getStop(arrivalStation);
 
                if (destinationStop != null) {
-
                    return new Ticket(journey,this,journey.getStop(name).getDepartureTime(),
                            destinationStop.getStation(),destinationStop.getArrivalTime(),0);
                  }

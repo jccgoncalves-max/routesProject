@@ -37,8 +37,8 @@ public class NetworkClass implements Network,Serializable{
      * Train Network constructor.
      */
     public NetworkClass(){
-     journeys = new SepChainHashTable<>(100);
-     line = new SepChainHashTable<>(100);
+     journeys = new SepChainHashTable<>(7000);
+     line = new SepChainHashTable<>(7000);
 
     }
     /**
@@ -46,7 +46,6 @@ public class NetworkClass implements Network,Serializable{
      * Best Case: O(1) - Hash lookup finds the journey at the head of its bucket (or an empty bucket) in constant time with no collisions.
      * Worst Case: O(n) - All n journeys collide into the same hash bucket, requiring a linear traversal of that bucket's list.
      * Checks whether a journey with the given identifier exists in the network.
-     *
      * @param id unique identifier of the journey
      * @return true if the journey exists in the network, false otherwise
      */
@@ -179,7 +178,6 @@ public class NetworkClass implements Network,Serializable{
         if (journey == null){
             return false;
         }
-
         Iterator<Stops> it = journey.getStops().iterator();
         while (it.hasNext()) {
             it.next().getStation().removeJourney(journey);
