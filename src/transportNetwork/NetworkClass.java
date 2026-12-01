@@ -69,13 +69,20 @@ public class NetworkClass implements Network,Serializable{
         Journey journey = new JourneyClass(journeyId);
         journeys.put(journeyId.toLowerCase(),journey);
 
-        for(int i = 0; i< stationsName.length;i++){
+        for(int i = 0; i < stationsName.length;i++){
             Station station = line.get(stationsName[i].toLowerCase());
-
+            //newcode
+            Station connectionStation = line.get(stationsName[i+1]);//todo: may give me index issues
             if(station==null) {
                 station = new StationClass(stationsName[i], i);
                 line.put(stationsName[i].toLowerCase(), station);
             }
+            //newcode
+            if(connectionStation == null){//todo: may give me index issues
+                connectionStation = new StationClass(stationsName[i+1],i+1);
+                line.put(stationsName[i+1].toLowerCase(),connectionStation);
+            }
+            station.addConnection(connectionStation.getLinePosition());
 
             LocalTime departureTime = getLocalTime(departures[i]);
             LocalTime arrivalTime = getLocalTime(arrivals[i]);
@@ -202,6 +209,13 @@ public class NetworkClass implements Network,Serializable{
             line.put(key, station);
         }
     }
+    //newcode
+    @Override
+    public int getMinTransfers(String originStation, String destinationStation) {
+        Station origin = line.get(originStation);
+        Station departure = line.get(destinationStation);
+        return origin.getMinTransfersToDestination(origin.getLinePosition(),departure.getLinePosition());
+    }
 
     /**
      * Time Complexity:
@@ -223,7 +237,6 @@ public void storeCities(String fileName){
             throw new OutputWriteException();
         }
     }
-
 
 
     /**

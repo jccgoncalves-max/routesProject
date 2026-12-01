@@ -8,7 +8,7 @@ import dataStructures.*;
  * Space Complexity:
  * O(n) - Stores a sequence of n Stops in an underlying dynamic array (ArrayClass)
  */
-public class JourneyClass implements Journey, Serializable {
+ class JourneyClass implements Journey, Serializable {
     private static final long serialVersionUID = 1L;
     /**
      * Not found constant
@@ -22,6 +22,7 @@ public class JourneyClass implements Journey, Serializable {
      * Journey's sequence of stops.
      */
     private List<Stops> stopsSequence;
+
     /**
      * Journey ticket
      */
@@ -32,7 +33,6 @@ public class JourneyClass implements Journey, Serializable {
      * Best Case: O(1) - Assigns the journey id and allocates the initial fixed-capacity ArrayClass in constant time without loops.
      * Worst Case: O(1) - Constant time initialization.
      * JourneyClass constructor.
-     *
      * @param id Journey's unique id
      */
     protected JourneyClass(String id){
@@ -44,11 +44,10 @@ public class JourneyClass implements Journey, Serializable {
      * Best Case: O(1) - Underlying array is not full, appending the stop directly at the end in constant time.
      * Worst Case: O(n) - Underlying array is full, requiring a resize that copies all n existing stops into a new array before appending.
      * Adds a new stop to the end of the journey's stop sequence.
-     *
      * @param newStop stop to be added to the journey
      */
     @Override
-    public void addStop(Stops newStop) {
+    public void addStop(Stops newStop) {//fixme: Não verificamos se o stop ja existe
         stopsSequence.addLast(newStop);
     }
     /**
@@ -56,7 +55,6 @@ public class JourneyClass implements Journey, Serializable {
      * Best Case: O(1) - Direct attribute access in constant time.
      * Worst Case: O(1) - Direct attribute access without loops.
      * Returns the unique identifier of the journey.
-     *
      * @return journey's unique id
      */
     @Override
@@ -68,7 +66,6 @@ public class JourneyClass implements Journey, Serializable {
      * Best Case: O(1) - Direct attribute access in constant time.
      * Worst Case: O(1) - Direct attribute access without loops.
      * Returns the ticket associated with this journey.
-     *
      * @return journey ticket, or null if not set
      */
     @Override
@@ -104,8 +101,8 @@ public class JourneyClass implements Journey, Serializable {
      * @return matching Stops object, or null if not found
      */
     @Override
-    public Stops getStop(String stationName) {
-
+    public Stops getStop(String stationName) {//todo: Procura stop pelo nome da station
+        /*
         Iterator<Stops> it = stopsSequence.iterator();
         while (it.hasNext()) {
             Stops stops = it.next();
@@ -113,6 +110,8 @@ public class JourneyClass implements Journey, Serializable {
                 return stops;
         }
         return null;
+         */
+        for(Stop)
     }
 
     /**
@@ -139,7 +138,7 @@ public class JourneyClass implements Journey, Serializable {
      * @return number of stops between origin and destination, or NOT_FOUND (-1) if invalid
      */
     @Override
-    public int getStopsCountBetween(String originStation, String destinationStation) {
+    public int getStopsCountBetween(String originStation, String destinationStation) {//fixme: tornar a função constante,utilizando uma estrutura
 
         int originIndex = NOT_FOUND;
         int destinationIndex = NOT_FOUND;

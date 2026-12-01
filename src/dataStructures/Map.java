@@ -27,7 +27,7 @@ public interface Map<K,V> extends Serializable {
      * Returns true iff the map contains no entries.
      * @return true if the map is empty
      */
-    boolean isEmpty( );                                           
+    boolean isEmpty();
 
     /**
      * Returns the number of entries in the map.

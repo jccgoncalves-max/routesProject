@@ -1,5 +1,7 @@
 package transportNetwork;
 
+import dataStructures.Iterator;
+
 import java.io.Serializable;
 import java.time.LocalTime;
 /**
@@ -49,4 +51,13 @@ public interface Station extends Serializable {
      */
     void removeJourney(Journey journey);
 
+    /**
+     * Returns minimum number of transfers from origin station to destination station
+     * @param keys Iterator of keys
+     * @param destinationStation Name of the destination station
+     * @return minimum number of transfers
+     */
+    int getMinTransfersToDestination( int originStation,int destinationStation);
+
+    void addConnection(int linePosition);
 }

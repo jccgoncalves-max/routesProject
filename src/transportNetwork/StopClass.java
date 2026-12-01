@@ -9,7 +9,7 @@ import java.time.LocalTime;
  * O(1) - Stores fixed object references for the station, journey, arrival time,
  * and departure time without any dynamic collections.
  */
-public class StopClass implements Stops, Serializable {
+class StopClass implements Stops, Serializable {
     private static final long serialVersionUID = 1L;
 
     /**

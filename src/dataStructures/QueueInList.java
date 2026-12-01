@@ -13,7 +13,7 @@ public class QueueInList<E> implements Queue<E> {
      * Worst Case: O(1) - Constant time initialization without loops.
      * Constructs an empty queue backed by a singly linked list.
      */
-    public QueueInList( ){
+    public QueueInList(){
         list = new SinglyLinkedList<>();
     }
     /**

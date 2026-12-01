@@ -9,20 +9,35 @@ import dataStructures.*;
  * O(n) - Stores the station name and line position in O(1) space, plus a binary search tree
  * (BSTree) of singly linked lists indexing all n journeys departing from this station.
  */
-public class StationClass implements Station , Serializable {
+ class StationClass implements Station , Serializable {
     private static final long serialVersionUID = 1L;
     /**
      * Station unique name
      */
-    private String name ;
+    private String name;
+
     /**
      * Station position on the line
      */
    private int linePosition;
+
     /**
      * Tree of stations ordered by hour
      */
     private SortedMap<LocalTime,List<Journey>>stationsOrderedByHour;
+
+    /**
+     * Map of direct connections
+     */
+    private Map<Integer,Integer> connections;//newcode
+    /**
+     * Queue that allows me to verify levels
+     */
+    private Queue<Integer> queueByLevels;//newcode
+    /**
+     * Array of hops per station
+     */
+    private List<Integer> filteredLine;//newcode
 
     /**
      * Time Complexity:
@@ -37,7 +52,11 @@ public class StationClass implements Station , Serializable {
         this.name = name;
         this.linePosition = linePosition;
         stationsOrderedByHour = new BSTree<>();
+        connections = new SepChainHashTable<>(1000);//newcode
+        queueByLevels = new QueueInList<>();//newcode
+        filteredLine =  new ArrayClass<>();//newcode
     }
+
 
     /**
      * Time Complexity:
@@ -56,7 +75,7 @@ public class StationClass implements Station , Serializable {
      * Time Complexity:
      * Best Case: O(1) - Root has no left child, its departure time is at or after passengerTime, and the first journey contains arrivalStation and this station at the start of its stops list.
      * Worst Case: O(n^2) - Traverses all n departures in the schedule and scans all n stops of each journey via getStop without finding an earlier match.
-     * Finds the earliest journey departing at or after passengerTime that stops at arrivalStation.
+     * Finds the earliest   departing at or after passengerTime that stops at arrivalStation.
      *
      * @param arrivalStation name of the destination station
      * @param passengerTime earliest acceptable departure time
@@ -64,7 +83,7 @@ public class StationClass implements Station , Serializable {
      */
     @Override
     public Ticket getSuitableJourney(String arrivalStation, LocalTime passengerTime) {
-        Iterator<Map.Entry<LocalTime,List<Journey>>> it = stationsOrderedByHour.iterator();
+        Iterator<Map.Entry<LocalTime,List<Journey>>> it = stationsOrderedByHour.iterator();//fixme: devolvo o iterador todo, começar o iterador que parte da subarvore que começa numa dada posição
         while (it.hasNext()){
             Map.Entry<LocalTime, List<Journey>> entry = it.next();
             if (!entry.key().isBefore(passengerTime)){
@@ -127,7 +146,7 @@ public class StationClass implements Station , Serializable {
      * @return ticket for the best matching journey, or null if none is found
      */
     @Override
-    public Ticket getSuitableJourneyMinStops(String arrivalStation, LocalTime minTime, LocalTime maxTime) {
+    public Ticket getSuitableJourneyMinStops(String arrivalStation, LocalTime minTime, LocalTime maxTime) {//fixme: comparar journeys dentro da classe journey
         Journey bestJourney = null;
         Iterator<Map.Entry<LocalTime,List<Journey>>> it = stationsOrderedByHour.iterator();
         boolean withinInterval = true;
@@ -188,6 +207,23 @@ public class StationClass implements Station , Serializable {
     }
 
 
+    @Override
+    public int getMinTransfersToDestination(int originStation, int destinationStation) {//newcode
+        int i = 0 ;
+        initializeArray();
+        while(i< connections.size()){
+
+        }
+        return 0;
+    }
+
+    @Override
+    public void addConnection(int linePosition) {//newCode: Adds direct stations connection to station collection
+        int count = 0 ;
+        connections.put(linePosition,++count);
+    }
+
+
     /**
      * Time Complexity:
      * Best Case: O(n) - Unconditionally traverses all n stops of both journeys inside getStopsCountBetween to compare stop counts.
@@ -197,7 +233,7 @@ public class StationClass implements Station , Serializable {
      * @param current candidate journey being evaluated
      * @param best best journey found so far
      * @param arrivalStation name of the destination station
-     * @return true if current is better than best, false otherwise
+     * @return true  if current is better than best, false otherwise
      */
     private boolean betterJourney(Journey current, Journey best, String arrivalStation) {
 
@@ -251,6 +287,13 @@ public class StationClass implements Station , Serializable {
 
         return bestJourney.getJourneyTicket();
     }
+
+    private void initializeArray(){//newcode: only for testing purposes
+        for (int i = 0;i < filteredLine.size();i++){
+            filteredLine.addLast(-1);
+        }
+    }
+
 }
 
 
