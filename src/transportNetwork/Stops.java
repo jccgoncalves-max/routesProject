@@ -1,8 +1,12 @@
 package transportNetwork;
 
+import java.io.Serializable;
 import java.time.LocalTime;
 
-public interface Stops {
+/**
+ * Represents a stop made by a journey at a specific station.
+ */
+public interface Stops extends Serializable {
     /**
      * Returns stop station
      * @return stop station
@@ -23,7 +27,7 @@ public interface Stops {
 
     /**
      * Returns stop arrival time
-     * @return
+     * @return stop arrival time
      */
     LocalTime getArrivalTime();
 }

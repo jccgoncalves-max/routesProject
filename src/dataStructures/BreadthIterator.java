@@ -10,26 +10,50 @@ import dataStructures.exceptions.NoSuchElementException;
  */
 
 /**
- *  Explicação sobre a classe: o iterador da arvore funciona por niveis o root no nivel 1 os filhos da root nivel 2 etc
- *  o iterador avança da esquerda para a direita então como a queue é FIFO a ideia é ler e colocar na queue que é so devolver
+
  *
  */
 
 class BreadthIterator<E> implements Iterator<E> {
 
-    private Queue<BTNode<E>> queue; //
+    private Queue<BTNode<E>> queue;
     private BTNode<E> root;
 
-
+    /**
+     * Time Complexity:
+     * Best Case: O(1) - Initializes the underlying queue and enqueues the root node directly in constant time without loops.
+     * Worst Case: O(1) - Constant time queue initialization and single enqueue operation.
+     * Constructs a breadth-first iterator starting at the specified root node.
+     *
+     * @param root root node of the binary tree to traverse
+     */
     public BreadthIterator(BTNode<E> root) {
         this.root = root;
-        rewind(); // inicia a queue na rewind para evitar repetir codigo
+        rewind();
     }
+
+    /**
+     * Time Complexity:
+     * Best Case: O(1) - Checks whether the queue is empty in constant time without traversing elements.
+     * Worst Case: O(1) - Direct empty check on the underlying queue in constant time.
+     * Returns true if there are more nodes to visit in the breadth-first traversal.
+     *
+     * @return true if the iteration has more elements, false otherwise
+     */
     @Override
     public boolean hasNext() {
         return !queue.isEmpty();
     }
 
+    /**
+     * Time Complexity:
+     * Best Case: O(1) - Dequeues the front node from the linked list queue in constant time without loops.
+     * Worst Case: O(1) - Dequeues one node and enqueues at most two child nodes, each taking constant time.
+     * Returns the next element in level-order traversal and enqueues its non-null children.
+     *
+     * @return next element in the breadth-first traversal
+     * @throws NoSuchElementException if there are no more elements in the iteration
+     */
     @Override
     public E next() throws NoSuchElementException {
 
@@ -49,6 +73,13 @@ class BreadthIterator<E> implements Iterator<E> {
 
         return current.getElement();
     }
+
+    /**
+     * Time Complexity:
+     * Best Case: O(1) - Instantiates a new empty queue and enqueues the root node in constant time without loops.
+     * Worst Case: O(1) - Constant time queue creation and single enqueue operation.
+     * Restarts the breadth-first traversal from the root node.
+     */
 
     @Override
     public void rewind() {
