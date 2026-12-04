@@ -9,7 +9,7 @@ import dataStructures.*;
  * O(n) - Stores the station name and line position in O(1) space, plus a binary search tree
  * (BSTree) of singly linked lists indexing all n journeys departing from this station.
  */
-public class StationClass implements Station , Serializable {
+ class StationClass implements Station , Serializable {
     private static final long serialVersionUID = 1L;
     /**
      * Station unique name
@@ -22,6 +22,11 @@ public class StationClass implements Station , Serializable {
     /**
      * Tree of stations ordered by hour
      */
+
+    private Map<Station,Integer> connections;
+
+
+
     private SortedMap<LocalTime,List<Journey>>stationsOrderedByHour;
 
     /**
@@ -37,6 +42,7 @@ public class StationClass implements Station , Serializable {
         this.name = name;
         this.linePosition = linePosition;
         stationsOrderedByHour = new BSTree<>();
+        this.connections = new SepChainHashTable<>(100);
     }
 
     /**
@@ -63,7 +69,7 @@ public class StationClass implements Station , Serializable {
      * @return ticket for the first suitable journey found, or null if none exists
      */
     @Override
-    public Ticket getSuitableJourney(String arrivalStation, LocalTime passengerTime) {
+    public Ticket getSuitableJourney(String arrivalStation, LocalTime passengerTime) {//fixme: devolvo o iterador todo, começar o iterador que parte da subarvore que começa numa dada posição
         Iterator<Map.Entry<LocalTime,List<Journey>>> it = stationsOrderedByHour.iterator();
         while (it.hasNext()){
             Map.Entry<LocalTime, List<Journey>> entry = it.next();
@@ -74,7 +80,8 @@ public class StationClass implements Station , Serializable {
                Stops destinationStop = journey.getStop(arrivalStation);
 
                if (destinationStop != null) {
-                   return new Ticket(journey,this,journey.getStop(name).getDepartureTime(),
+
+                   return new Ticket(journey.getId(),this,journey.getStop(name).getDepartureTime(),
                            destinationStop.getStation(),destinationStop.getArrivalTime(),0);
                  }
                }
@@ -127,7 +134,7 @@ public class StationClass implements Station , Serializable {
      * @return ticket for the best matching journey, or null if none is found
      */
     @Override
-    public Ticket getSuitableJourneyMinStops(String arrivalStation, LocalTime minTime, LocalTime maxTime) {
+    public Ticket getSuitableJourneyMinStops(String arrivalStation, LocalTime minTime, LocalTime maxTime) {//fixme: comparar journeys dentro da classe journey
         Journey bestJourney = null;
         Iterator<Map.Entry<LocalTime,List<Journey>>> it = stationsOrderedByHour.iterator();
         boolean withinInterval = true;
@@ -186,6 +193,8 @@ public class StationClass implements Station , Serializable {
             }
         }
     }
+
+
 
 
     /**
@@ -251,6 +260,89 @@ public class StationClass implements Station , Serializable {
 
         return bestJourney.getJourneyTicket();
     }
+
+
+
+
+    @Override
+    public void addConnection(Station station) {
+        int count;
+        Integer value = connections.get(station);
+        if(value == null){
+            count = 1;
+        }else {
+            count = ++value;
+        }
+        connections.put(station,count);
+    }
+
+    @Override
+    public void removeConnection(Station station) {
+        int count = connections.get(station);
+        if(count>1)
+            connections.put(station,--count);
+        else
+            connections.remove(station);
+    }
+
+
+
+    @Override
+    public int  getMinTransfers(Station destination, int lineSize) {
+        Map<Integer,Integer> hops  = new SepChainHashTable<>(30);
+
+        Queue<Station> queue = new QueueInList<>();
+
+        hops.put(this.linePosition,0);
+
+        queue.enqueue(this);
+
+        while(!queue.isEmpty()){
+            Station father = queue.dequeue();
+            Iterator<Station> it = father.keysIterator();
+
+            while(it.hasNext()){
+                Station station = it.next();
+                if(hops.get(station.getLinePosition())==null) {
+                    hops.put(station.getLinePosition(),hops.get(father.getLinePosition())+1);
+                    if(station.getLinePosition()==destination.getLinePosition()){
+                        return hops.get(station.getLinePosition())-1;
+                    }
+                    queue.enqueue(station);
+                }
+            }
+        }
+        return -1;
+    }
+
+    @Override
+    public Iterator<Station> keysIterator(){
+           return connections.keys();
+        }
+
+
+
+    // TODO: equals e hashCode
+    public boolean equals (Station other){
+        Station obj = (Station) other;
+
+        if ( this == obj) {
+            return true ;
+        }
+        if(obj == null) {
+            return false;
+        }
+        if(!(obj instanceof Station)) {
+            return false;
+        }
+        if(obj.getName()== null)
+            return false;
+
+        return this.name.equals(obj.getName());
+    }
+
+
+
 }
 
 

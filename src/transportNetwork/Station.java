@@ -1,11 +1,13 @@
 package transportNetwork;
 
+import dataStructures.Iterator;
+
 import java.io.Serializable;
 import java.time.LocalTime;
 /**
  * Represents a station on the transport network line.
  */
-public interface Station extends Serializable {
+public interface  Station extends Serializable {
     /**
      * Returns the unique name of the station.
      * @return station name
@@ -49,4 +51,13 @@ public interface Station extends Serializable {
      */
     void removeJourney(Journey journey);
 
+
+
+    void addConnection(Station station);
+
+    void removeConnection(Station station);
+
+    int getMinTransfers(Station destination, int numSize);
+
+    Iterator<Station> keysIterator();
 }

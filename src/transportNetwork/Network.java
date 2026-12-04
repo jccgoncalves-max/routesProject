@@ -62,5 +62,12 @@ public interface Network extends Serializable {
      */
     void storeCities(String fileName);
 
+    /**
+     * Returns the minimum number of transfers required to travel from origin station
+     * to the destination station
+     * @param originStation Name of the origin station
+     * @param destinationStation Name of the destination station
+     */
+    int getMinTransfers(String originStation, String destinationStation);
 
 }

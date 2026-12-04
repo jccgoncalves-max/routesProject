@@ -246,6 +246,7 @@ public class BSTree<K extends Comparable< K>,V> extends BTree<Entry<K,V>> implem
                 child = (BTNode<Entry<K, V>>) triple.node().getRightChild();
             }
             child.setParent(triple.parent());
+
             if (triple.parent() == null) {
                 root = child;
 
