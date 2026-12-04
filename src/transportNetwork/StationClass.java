@@ -24,7 +24,6 @@ import dataStructures.*;
      */
 
     private Map<Station,Integer> connections;
-    private Map<Integer,Integer> hops;
 
 
 
@@ -70,7 +69,7 @@ import dataStructures.*;
      * @return ticket for the first suitable journey found, or null if none exists
      */
     @Override
-    public Ticket getSuitableJourney(String arrivalStation, LocalTime passengerTime) {
+    public Ticket getSuitableJourney(String arrivalStation, LocalTime passengerTime) {//fixme: devolvo o iterador todo, começar o iterador que parte da subarvore que começa numa dada posição
         Iterator<Map.Entry<LocalTime,List<Journey>>> it = stationsOrderedByHour.iterator();
         while (it.hasNext()){
             Map.Entry<LocalTime, List<Journey>> entry = it.next();
@@ -82,7 +81,7 @@ import dataStructures.*;
 
                if (destinationStop != null) {
 
-                   return new Ticket(journey,this,journey.getStop(name).getDepartureTime(),
+                   return new Ticket(journey.getId(),this,journey.getStop(name).getDepartureTime(),
                            destinationStop.getStation(),destinationStop.getArrivalTime(),0);
                  }
                }
@@ -135,7 +134,7 @@ import dataStructures.*;
      * @return ticket for the best matching journey, or null if none is found
      */
     @Override
-    public Ticket getSuitableJourneyMinStops(String arrivalStation, LocalTime minTime, LocalTime maxTime) {
+    public Ticket getSuitableJourneyMinStops(String arrivalStation, LocalTime minTime, LocalTime maxTime) {//fixme: comparar journeys dentro da classe journey
         Journey bestJourney = null;
         Iterator<Map.Entry<LocalTime,List<Journey>>> it = stationsOrderedByHour.iterator();
         boolean withinInterval = true;
@@ -286,40 +285,32 @@ import dataStructures.*;
             connections.remove(station);
     }
 
-    private int[] initializerArray(int numArray){//fixme: O(n)
-        int [] filteredLine = new int[numArray];
 
-        for (int i = 0; i < numArray; i++){
-            filteredLine[i] = -1;
-        }
-        return filteredLine;
-    }
 
     @Override
     public int  getMinTransfers(Station destination, int lineSize) {
+        Map<Integer,Integer> hops  = new SepChainHashTable<>(30);
 
-        int[] filteredLine = initializerArray(lineSize);
+        Queue<Station> queue = new QueueInList<>();
 
-        Queue<Station> queueByLevels = new QueueInList<>();
+        hops.put(this.linePosition,0);
 
-        filteredLine[this.getLinePosition()] = 0;
+        queue.enqueue(this);
 
-        queueByLevels.enqueue(this);
-
-        while(!queueByLevels.isEmpty()){
-            Station father = queueByLevels.dequeue();
+        while(!queue.isEmpty()){
+            Station father = queue.dequeue();
             Iterator<Station> it = father.keysIterator();
+
             while(it.hasNext()){
                 Station station = it.next();
-                if(filteredLine[station.getLinePosition()] == -1) {
-                    filteredLine[station.getLinePosition()] = filteredLine[father.getLinePosition()]+1; ;
+                if(hops.get(station.getLinePosition())==null) {
+                    hops.put(station.getLinePosition(),hops.get(father.getLinePosition())+1);
                     if(station.getLinePosition()==destination.getLinePosition()){
-                        return filteredLine[station.getLinePosition()]-1;
+                        return hops.get(station.getLinePosition())-1;
                     }
+                    queue.enqueue(station);
                 }
-                queueByLevels.enqueue(station);
             }
-
         }
         return -1;
     }

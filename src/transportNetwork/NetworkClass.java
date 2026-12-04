@@ -17,6 +17,7 @@ import java.io.*;
  * hash table
  */
 public class NetworkClass implements Network,Serializable{
+
     private static final long serialVersionUID = 1L;
 
     private final static DateTimeFormatter TIME_FORMAT  = DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
@@ -90,7 +91,7 @@ public class NetworkClass implements Network,Serializable{
 
         //new
 
-        for (int i= 0; i < stationsName.length-1;i++){
+        for (int i= 0; i < stationsName.length-1;i++){//fixme: (n^2) utilizar o primeiro ciclo feito com posições i e i+1
             Station originStation = line.get(stationsName[i].toLowerCase());
 
             for (int j = i +1; j < stationsName.length; j ++){
@@ -201,7 +202,7 @@ public class NetworkClass implements Network,Serializable{
 
         List<Stops> listStop = journey.getStops();
 
-        for (int i = 0; i < listStop.size() -1;i++){
+        for (int i = 0; i < listStop.size() -1;i++){//fixme: (n^2) utilizar o primeiro ciclo feito com posições i e i+1
             Station originStation = listStop.get(i).getStation();
 
             for (int j = i +1; j < listStop.size();j++){
