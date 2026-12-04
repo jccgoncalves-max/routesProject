@@ -216,7 +216,7 @@ public class BSTree<K extends Comparable< K>,V> extends BTree<Entry<K,V>> implem
      * @return previous value associated with key,
      * or null if the dictionary does not contain an entry with that key
      */
-    public V remove(K key) {//fixme: metodos privados
+    public V remove(K key) {
 
         tri<K,V> triple = find(key);
 
@@ -246,6 +246,7 @@ public class BSTree<K extends Comparable< K>,V> extends BTree<Entry<K,V>> implem
                 child = (BTNode<Entry<K, V>>) triple.node().getRightChild();
             }
             child.setParent(triple.parent());
+
             if (triple.parent() == null) {
                 root = child;
 

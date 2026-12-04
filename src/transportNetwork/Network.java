@@ -69,4 +69,5 @@ public interface Network extends Serializable {
      * @param destinationStation Name of the destination station
      */
     int getMinTransfers(String originStation, String destinationStation);
+
 }

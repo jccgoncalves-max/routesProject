@@ -43,6 +43,8 @@ public class Main {
     private static String QUIT_MSG = "Goodbye.";
     private static String MIN_TRANSFER_MSG = "Minimum number of transfers: %d\n";
     private static String UNREACHABLE_DESTINATION_MSG = "Destination is unreachable.";
+
+
     public static void main(String[] args) throws FileNotFoundException {
         Scanner in = new Scanner(System.in);
         Network tn = NetworkClass.load(SERIALIZED_FILE_NAME);
@@ -160,28 +162,6 @@ public class Main {
     }
 
     /**
-     * Determines the minimum number of transfers required
-     * to travel from the origin station to the destination station
-     * @param in Scanner input
-     * @param tn Transport Network
-     */
-    private static void minTransfersCmd(Scanner in, Network tn) {//newcode
-        try {
-            String originStation = in.nextLine();
-            String destinationStation = in.nextLine();
-            int minTransfers = tn.getMinTransfers(originStation,destinationStation);
-            if(minTransfers>=0)
-                System.out.printf(MIN_TRANSFER_MSG,minTransfers);
-            else
-                System.out.println(UNREACHABLE_DESTINATION_MSG);
-        }catch (InvalidStationException e){
-            System.out.println(INVALID_STATION_MSG);
-        }catch(InvalidStationOrderException e){
-            System.out.println(INVALID_STATION_ORDER_MSG);
-        }
-    }
-
-    /**
      * Executes command interpreter.
      *
      * @param in Scanner input
@@ -193,6 +173,24 @@ public class Main {
             command = getCommand(in);
             processCommand(in, tn, command);
         } while (!command.equals(Command.quit));
+    }
+
+
+    private static void minTransfersCmd(Scanner in, Network tn){
+        try {
+            String originStation = in.nextLine();
+            String destinationStation = in.nextLine();
+            int minTransfers = tn.getMinTransfers(originStation,destinationStation);
+            if (minTransfers >= 0){
+                System.out.printf(MIN_TRANSFER_MSG,minTransfers);
+            }else
+                System.out.println(UNREACHABLE_DESTINATION_MSG);
+        }catch (InvalidStationException e){
+            System.out.println(INVALID_STATION_MSG);
+        }catch (InvalidStationOrderException e){
+            System.out.println(INVALID_STATION_ORDER_MSG);
+        }
+
     }
 
     /**
@@ -219,7 +217,7 @@ public class Main {
             String arrivalTime = null;
             String departureTime = null;
 
-            if(i==0){//fixme: mais eficiente sem ter varias verificações a cada iteração
+            if(i==0){
                 departureTime = in.nextLine().trim();
             } else if (i== nStops-1) {
                 arrivalTime = in.nextLine().trim();

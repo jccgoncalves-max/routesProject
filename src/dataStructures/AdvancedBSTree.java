@@ -31,25 +31,9 @@ abstract class AdvancedBSTree <K extends Comparable<K>,V> extends BSTree<K,V> {
      * @pre: z has a right child
      */
     void rotateLeft( BTNode<Entry<K,V>> z){
-        BTNode<Entry<K,V>> y = (BTNode<Entry<K, V>>) z.getRightChild();
-        BTNode<Entry<K,V>> t2 = (BTNode<Entry<K, V>>) y.getLeftChild();
-        BTNode<Entry<K,V>> parent = (BTNode<Entry<K, V>>) z.getParent();
-
-        if(parent== null)
-            root = z;
-        else if (parent.getLeftChild()==z) {
-            parent.setLeftChild(y);
-        }else{
-            parent.setRightChild(y);
-        }
-
-        z.setRightChild(t2);
-        if(t2!=null)
-            t2.setParent(z);
-
-        y.setLeftChild(z);
-        z.setParent(y);
-
+        //TODO: Left as an exercise.
+        //  a single rotation modifies a constant number of parent-child relationships,
+        // it can be implemented in O(1)time
     }
 
     /**
@@ -67,25 +51,10 @@ abstract class AdvancedBSTree <K extends Comparable<K>,V> extends BSTree<K,V> {
      * @pre: z has a left child
      */
     void rotateRight( BTNode<Entry<K,V>> z){
-        BTNode<Entry<K,V>> y = (BTNode<Entry<K,V>>) z.getLeftChild();
-        BTNode<Entry<K,V>> t3 = (BTNode<Entry<K,V>>) y.getRightChild();
-        BTNode<Entry<K,V>> parent = (BTNode<Entry<K,V>>) z.getParent();
-
-        if(parent == null)
-            root = z;
-        else if (parent.getRightChild()== z) {
-            parent.setRightChild(y);
-        }else{
-            parent.setLeftChild(y);
-        }
-
-        z.setLeftChild(t3);
-        if(t3!= null)
-            t3.setParent(z);
-
-        y.setRightChild(z);
-        z.setParent(y);
-
+        //TODO: Left as an exercise.
+        //  a single rotation modifies a constant number of parent-child relationships,
+        // it can be implemented in O(1)time
+        // place the rest of the nodes and their children
     }
 
     /**
@@ -103,30 +72,14 @@ abstract class AdvancedBSTree <K extends Comparable<K>,V> extends BSTree<K,V> {
      * @return the new root of the restructured subtree
      */
     BTNode<Entry<K,V>> restructure (BTNode<Entry<K,V>> x) {
-        BTNode<Entry<K,V>> y = (BTNode<Entry<K,V>>) x.getParent();
-        BTNode<Entry<K,V>> z = (BTNode<Entry<K,V>>) y.getParent();
+        //TODO: Left as an exercise.
+        // the modification of a tree T caused by a trinode restructuring operation
+        // can be implemented through case analysis either as a single rotation or as a double rotation.
+        // The double rotation arises when position x has the middle of the three relevant keys
+        // and is first rotated above its parent Y, and then above what was originally its grandparent Z.
+        // In any of the cases, the trinode restructuring is completed with O(1)running time
 
-        if(z.getLeftChild()==y) {
-            if (y.getLeftChild() == x) {
-                rotateLeft(z);
-                return y;
-            } else {
-                rotateLeft(z);
-                rotateRight(y);
-                return x;
-            }
-        }
-        else{
-            if(y.getRightChild()==x){
-                rotateRight(z);
-                return y;
-            }else{
-                rotateRight(y);
-                rotateLeft(z);
-                return x;
-            }
-        }
-
+        return  null;
     }
 
 }

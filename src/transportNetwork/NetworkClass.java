@@ -38,7 +38,7 @@ public class NetworkClass implements Network,Serializable{
      */
     public NetworkClass(){
      journeys = new SepChainHashTable<>(7000);
-     line = new SepChainHashTable<>(7000);
+     line = new SepChainHashTable<>(100);
 
     }
     /**
@@ -46,6 +46,7 @@ public class NetworkClass implements Network,Serializable{
      * Best Case: O(1) - Hash lookup finds the journey at the head of its bucket (or an empty bucket) in constant time with no collisions.
      * Worst Case: O(n) - All n journeys collide into the same hash bucket, requiring a linear traversal of that bucket's list.
      * Checks whether a journey with the given identifier exists in the network.
+     *
      * @param id unique identifier of the journey
      * @return true if the journey exists in the network, false otherwise
      */
@@ -69,20 +70,13 @@ public class NetworkClass implements Network,Serializable{
         Journey journey = new JourneyClass(journeyId);
         journeys.put(journeyId.toLowerCase(),journey);
 
-        for(int i = 0; i < stationsName.length;i++){
+        for(int i = 0; i< stationsName.length;i++){
             Station station = line.get(stationsName[i].toLowerCase());
-            //newcode
-            Station connectionStation = line.get(stationsName[i+1]);//todo: may give me index issues
+
             if(station==null) {
                 station = new StationClass(stationsName[i], i);
                 line.put(stationsName[i].toLowerCase(), station);
             }
-            //newcode
-            if(connectionStation == null){//todo: may give me index issues
-                connectionStation = new StationClass(stationsName[i+1],i+1);
-                line.put(stationsName[i+1].toLowerCase(),connectionStation);
-            }
-            station.addConnection(connectionStation.getLinePosition());
 
             LocalTime departureTime = getLocalTime(departures[i]);
             LocalTime arrivalTime = getLocalTime(arrivals[i]);
@@ -92,6 +86,17 @@ public class NetworkClass implements Network,Serializable{
 
             Stops stop = new StopClass(station, journey,arrivalTime,departureTime);
             journey.addStop(stop);
+        }
+
+        //new
+
+        for (int i= 0; i < stationsName.length-1;i++){
+            Station originStation = line.get(stationsName[i].toLowerCase());
+
+            for (int j = i +1; j < stationsName.length; j ++){
+                Station destinationStation = line.get(stationsName[j].toLowerCase());
+                 originStation.addConnection(destinationStation);
+            }
         }
 
     }
@@ -185,10 +190,26 @@ public class NetworkClass implements Network,Serializable{
         if (journey == null){
             return false;
         }
+
+        // fixme:
         Iterator<Stops> it = journey.getStops().iterator();
         while (it.hasNext()) {
             it.next().getStation().removeJourney(journey);
         }
+
+        //new
+
+        List<Stops> listStop = journey.getStops();
+
+        for (int i = 0; i < listStop.size() -1;i++){
+            Station originStation = listStop.get(i).getStation();
+
+            for (int j = i +1; j < listStop.size();j++){
+                Station destinationStation = listStop.get(j).getStation();
+                originStation.removeConnection(destinationStation);
+            }
+        }
+
         return true;
     }
     /**
@@ -208,13 +229,6 @@ public class NetworkClass implements Network,Serializable{
             Station station = new StationClass(nameStation, position);
             line.put(key, station);
         }
-    }
-    //newcode
-    @Override
-    public int getMinTransfers(String originStation, String destinationStation) {
-        Station origin = line.get(originStation);
-        Station departure = line.get(destinationStation);
-        return origin.getMinTransfersToDestination(origin.getLinePosition(),departure.getLinePosition());
     }
 
     /**
@@ -237,6 +251,8 @@ public void storeCities(String fileName){
             throw new OutputWriteException();
         }
     }
+
+
 
 
     /**
@@ -281,6 +297,25 @@ public void storeCities(String fileName){
         }catch(DateTimeParseException e) {
             return null;
         }
+    }
+
+    //TODO:
+    @Override
+    public int getMinTransfers(String originStation, String destinationStation)
+            throws InvalidStationException,InvalidStationOrderException {
+
+        Station origin = line.get(originStation.toLowerCase());
+        Station destination = line.get(destinationStation.toLowerCase());
+
+        if(origin == null|| destination == null){
+            throw new InvalidStationException();
+        }
+        if (origin.getLinePosition() >= destination.getLinePosition()){
+            throw new InvalidStationOrderException();
+        }
+
+
+        return origin.getMinTransfers(destination, line.size());
     }
 
 }
