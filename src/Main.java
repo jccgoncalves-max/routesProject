@@ -175,9 +175,13 @@ public class Main {
         } while (!command.equals(Command.quit));
     }
 
-
+    /**
+     * Determines the minimum number of transfers required
+     * to travel from the origin station to the destination station
+     * @param in Scanner input
+     * @param tn Transport Network
+     */
     private static void minTransfersCmd(Scanner in, Network tn){
-
         try {
             String originStation = in.nextLine();
             String destinationStation = in.nextLine();
@@ -191,7 +195,6 @@ public class Main {
         }catch (InvalidStationOrderException e){
             System.out.println(INVALID_STATION_ORDER_MSG);
         }
-
     }
 
     /**
@@ -218,7 +221,7 @@ public class Main {
             String arrivalTime = null;
             String departureTime = null;
 
-            if(i==0){
+            if(i==0){//fixme: mais eficiente sem ter varias verificações a cada iteração
                 departureTime = in.nextLine().trim();
             } else if (i== nStops-1) {
                 arrivalTime = in.nextLine().trim();
@@ -256,7 +259,7 @@ public class Main {
             String passengerTime = in.nextLine().trim();
             Ticket suitableJourney = tn.findJourney(departureStation,arrivalStation, passengerTime);
             if(suitableJourney!=null){
-                System.out.printf(JOURNEY_PRINT_MSG, suitableJourney.journey().getId());
+                System.out.printf(JOURNEY_PRINT_MSG, suitableJourney.journey());
                 System.out.printf(DEPARTURE_STATION_PRINT_MSG,suitableJourney.departureStation().getName());
                 System.out.printf(DEPARTURE_TIME_PRINT_MSG, suitableJourney.departureTime().toString());
 
@@ -293,7 +296,7 @@ public class Main {
             Ticket suitableJourney = tn.findJourneyMinStops(departureStation,arrivalStation,miniumTime,maximumTime);
 
             if (suitableJourney != null){
-                System.out.printf(JOURNEY_PRINT_MSG, suitableJourney.journey().getId());
+                System.out.printf(JOURNEY_PRINT_MSG, suitableJourney.journey());
                 System.out.printf(DEPARTURE_STATION_PRINT_MSG,suitableJourney.departureStation().getName());
                 System.out.printf(DEPARTURE_TIME_PRINT_MSG, suitableJourney.departureTime().toString());
                 System.out.printf(ARRIVAL_STATION_PRINT_MSG,suitableJourney.arrivalStation().getName());

@@ -9,7 +9,7 @@ import dataStructures.*;
  * O(n) - Stores the station name and line position in O(1) space, plus a binary search tree
  * (BSTree) of singly linked lists indexing all n journeys departing from this station.
  */
-public class StationClass implements Station , Serializable {
+ class StationClass implements Station , Serializable {
     private static final long serialVersionUID = 1L;
     /**
      * Station unique name
@@ -24,8 +24,7 @@ public class StationClass implements Station , Serializable {
      */
 
     private Map<Station,Integer> connections;
-    //private List<Integer> filteredLine;
-    //private Queue<Station>  queueByLevels;
+
 
 
     private SortedMap<LocalTime,List<Journey>>stationsOrderedByHour;
@@ -43,9 +42,7 @@ public class StationClass implements Station , Serializable {
         this.name = name;
         this.linePosition = linePosition;
         stationsOrderedByHour = new BSTree<>();
-         this.connections = new SepChainHashTable<>(1000);
-        //this.queueByLevels = new QueueInList<>();
-       // this.filteredLine = new ArrayClass<>();
+        this.connections = new SepChainHashTable<>(100);
     }
 
     /**
@@ -72,7 +69,7 @@ public class StationClass implements Station , Serializable {
      * @return ticket for the first suitable journey found, or null if none exists
      */
     @Override
-    public Ticket getSuitableJourney(String arrivalStation, LocalTime passengerTime) {
+    public Ticket getSuitableJourney(String arrivalStation, LocalTime passengerTime) {//fixme: devolvo o iterador todo, começar o iterador que parte da subarvore que começa numa dada posição
         Iterator<Map.Entry<LocalTime,List<Journey>>> it = stationsOrderedByHour.iterator();
         while (it.hasNext()){
             Map.Entry<LocalTime, List<Journey>> entry = it.next();
@@ -84,7 +81,7 @@ public class StationClass implements Station , Serializable {
 
                if (destinationStop != null) {
 
-                   return new Ticket(journey,this,journey.getStop(name).getDepartureTime(),
+                   return new Ticket(journey.getId(),this,journey.getStop(name).getDepartureTime(),
                            destinationStop.getStation(),destinationStop.getArrivalTime(),0);
                  }
                }
@@ -137,7 +134,7 @@ public class StationClass implements Station , Serializable {
      * @return ticket for the best matching journey, or null if none is found
      */
     @Override
-    public Ticket getSuitableJourneyMinStops(String arrivalStation, LocalTime minTime, LocalTime maxTime) {
+    public Ticket getSuitableJourneyMinStops(String arrivalStation, LocalTime minTime, LocalTime maxTime) {//fixme: comparar journeys dentro da classe journey
         Journey bestJourney = null;
         Iterator<Map.Entry<LocalTime,List<Journey>>> it = stationsOrderedByHour.iterator();
         boolean withinInterval = true;
@@ -269,70 +266,80 @@ public class StationClass implements Station , Serializable {
 
     @Override
     public void addConnection(Station station) {
-
-        for (int i = 0; i < connections.size(); i++){
-
-            Integer count =  connections.get(station);
-
-            if (count == null){
-                connections.put(station,1);
-            }else
-                connections.put(station, count +1);
-
+        int count;
+        Integer value = connections.get(station);
+        if(value == null){
+            count = 1;
+        }else {
+            count = ++value;
         }
+        connections.put(station,count);
     }
 
     @Override
     public void removeConnection(Station station) {
-
-        for (int i = 0; i < connections.size(); i++){
-
-            Integer count = connections.get(station);
-
-            if (count > 1){
-                connections.put(station,count-1);
-            }else
-                connections.remove(station);
-        }
-
+        int count = connections.get(station);
+        if(count>1)
+            connections.put(station,--count);
+        else
+            connections.remove(station);
     }
 
-    //inicializar o vetor a -1;
-    //fixme:
-    private int[] initializerArray(int numArray){
 
-        int [] filteredLine = new int[numArray]; // inicializei aqui porque preciso de valor para criar o vetor
 
-        for (int i = 0; i < numArray; i++){
-            filteredLine[i] = -1;
-        }
-
-        return filteredLine;
-    }
-
-    // fixme: certificar se é melhor iniciar as novas variaveis dentro da classe ou dentro do metodo
     @Override
-    public void getMinTransfers(Station destination, int numSize) {
-        // 1 - criar o array
-        // 2 criar fila
-        // 3 - pegar a primeira estão (a nossa origem), no vetor na posição indicar que é nivel 0
-        // 4 - colocar na fila
-        // 5 - tirar da fila enquanto tiver estações
+    public int  getMinTransfers(Station destination, int lineSize) {
+        Map<Integer,Integer> hops  = new SepChainHashTable<>(30);
 
-        int[] filteredLine = initializerArray(numSize);
+        Queue<Station> queue = new QueueInList<>();
 
-        Queue<Station>   queueByLevels = new QueueInList<>();
+        hops.put(this.linePosition,0);
 
-        filteredLine[this.getLinePosition()] = 0;
-        queueByLevels.enqueue(this);
+        queue.enqueue(this);
 
+        while(!queue.isEmpty()){
+            Station father = queue.dequeue();
+            Iterator<Station> it = father.keysIterator();
 
-
+            while(it.hasNext()){
+                Station station = it.next();
+                if(hops.get(station.getLinePosition())==null) {
+                    hops.put(station.getLinePosition(),hops.get(father.getLinePosition())+1);
+                    if(station.getLinePosition()==destination.getLinePosition()){
+                        return hops.get(station.getLinePosition())-1;
+                    }
+                    queue.enqueue(station);
+                }
+            }
+        }
+        return -1;
     }
+
+    @Override
+    public Iterator<Station> keysIterator(){
+           return connections.keys();
+        }
+
 
 
     // TODO: equals e hashCode
+    public boolean equals (Station other){
+        Station obj = (Station) other;
 
+        if ( this == obj) {
+            return true ;
+        }
+        if(obj == null) {
+            return false;
+        }
+        if(!(obj instanceof Station)) {
+            return false;
+        }
+        if(obj.getName()== null)
+            return false;
+
+        return this.name.equals(obj.getName());
+    }
 
 
 

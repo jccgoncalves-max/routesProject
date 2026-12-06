@@ -14,7 +14,8 @@ import java.time.LocalTime;
  * @param arrivalTime scheduled arrival time at the arrival station
  * @param stop number of stops between the departure and arrival stations
  */
-public record Ticket(Journey journey, Station departureStation, LocalTime departureTime,Station arrivalStation, LocalTime arrivalTime,int stop) {
+public record Ticket(String journey, Station departureStation, LocalTime departureTime,Station arrivalStation, LocalTime arrivalTime,int stop) {//fixme: devolver id da journey;
+
 
     /**
      * Time Complexity:
@@ -25,7 +26,7 @@ public record Ticket(Journey journey, Station departureStation, LocalTime depart
      * @return ticket journey
      */
     @Override
-    public Journey journey() {
+    public String journey() {
         return journey;
     }
 

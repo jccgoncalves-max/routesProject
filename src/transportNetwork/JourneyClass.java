@@ -8,7 +8,7 @@ import dataStructures.*;
  * Space Complexity:
  * O(n) - Stores a sequence of n Stops in an underlying dynamic array (ArrayClass)
  */
-public class JourneyClass implements Journey, Serializable {
+ class JourneyClass implements Journey, Serializable {
     private static final long serialVersionUID = 1L;
     /**
      * Not found constant
@@ -91,7 +91,7 @@ public class JourneyClass implements Journey, Serializable {
      */
     @Override
     public void setJourneyTicket(Journey journey, Station departureStation, LocalTime departureStationTime, Station arrivalStation, LocalTime arrivalStationTime, int stopCount){
-        journeyTicket = new Ticket(journey,departureStation,departureStationTime,arrivalStation,arrivalStationTime,stopCount);
+        journeyTicket = new Ticket(journey.getId(),departureStation,departureStationTime,arrivalStation,arrivalStationTime,stopCount);
     }
 
     /**
@@ -105,14 +105,12 @@ public class JourneyClass implements Journey, Serializable {
      */
     @Override
     public Stops getStop(String stationName) {
-
-        Iterator<Stops> it = stopsSequence.iterator();
-        while (it.hasNext()) {
-            Stops stops = it.next();
-            if (stops.getStation().getName().equalsIgnoreCase(stationName))
-                return stops;
+        for (int i = 0; i< stopsSequence.size();i++){
+            if (stopsSequence.get(i).getStation().equals(stationName))
+                return stopsSequence.get(i);
         }
         return null;
+
     }
 
     /**
@@ -139,7 +137,7 @@ public class JourneyClass implements Journey, Serializable {
      * @return number of stops between origin and destination, or NOT_FOUND (-1) if invalid
      */
     @Override
-    public int getStopsCountBetween(String originStation, String destinationStation) {
+    public int getStopsCountBetween(String originStation, String destinationStation) {//fixme: tornar a função constante,utilizando uma estrutura
 
         int originIndex = NOT_FOUND;
         int destinationIndex = NOT_FOUND;

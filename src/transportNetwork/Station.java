@@ -1,5 +1,7 @@
 package transportNetwork;
 
+import dataStructures.Iterator;
+
 import java.io.Serializable;
 import java.time.LocalTime;
 /**
@@ -50,11 +52,12 @@ public interface  Station extends Serializable {
     void removeJourney(Journey journey);
 
 
-    // new
 
     void addConnection(Station station);
 
     void removeConnection(Station station);
 
-    void getMinTransfers(Station destination, int numSize);
+    int getMinTransfers(Station destination, int numSize);
+
+    Iterator<Station> keysIterator();
 }
